@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小红书接广选题 · 月度运营看板</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23ff2442'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3E%E6%8E%A5%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --red: #ff2442;
+    --orange: #ff8a00;
+    --blue: #2f6bff;
+    --green: #00b578;
+    --gray: #9aa0a6;
+    --bg: #f6f6f7;
+    --card: #ffffff;
+    --text: #1f2329;
+    --muted: #6b7280;
+    --border: #ececef;
+    --shadow: 0 1px 3px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.05);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg); color: var(--text); padding: 24px; line-height: 1.5;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; }
+  header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+  header h1 { font-size: 22px; font-weight: 700; }
+  header h1 .dot { color: var(--red); }
+  .account { font-size: 13px; color: var(--muted); background: #fff; border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; }
+  .grid { display: grid; gap: 16px; margin-bottom: 16px; }
+  .kpis { grid-template-columns: repeat(8, 1fr); }
+  .card { background: var(--card); border-radius: 12px; padding: 16px; box-shadow: var(--shadow); }
+  .kpi .label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .kpi .value { font-size: 26px; font-weight: 700; }
+  .kpi .sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .row2 { grid-template-columns: 1fr 1fr 1fr; }
+  .row3 { grid-template-columns: 3fr 2fr; }
+  h2 { font-size: 15px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  h2 .hint { font-size: 11px; color: var(--muted); font-weight: 400; }
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 12px; }
+  .bar-row .name { width: 112px; color: var(--muted); flex-shrink: 0; }
+  .bar-row .track { flex: 1; height: 10px; background: #f0f0f2; border-radius: 6px; overflow: hidden; }
+  .bar-row .fill { height: 100%; border-radius: 6px; }
+  .bar-row .num { width: 48px; text-align: right; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th { text-align: left; color: var(--muted); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  .badge { display: inline-block; border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .badge-red { background: #ffe9ed; color: var(--red); }
+  .badge-orange { background: #fff1e0; color: var(--orange); }
+  .badge-gray { background: #f0f0f2; color: var(--gray); }
+  .badge-blue { background: #e9f0ff; color: var(--blue); }
+  .badge-green { background: #e4f8f0; color: var(--green); }
+  .topic-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .topic-tag { font-size: 11px; color: var(--muted); background: #f7f7f8; border-radius: 6px; padding: 1px 6px; }
+  .status-pub { color: var(--green); }
+  .status-wait { color: var(--orange); }
+  .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .cal-head button { border: 1px solid var(--border); background: #fff; border-radius: 8px; padding: 4px 12px; cursor: pointer; font-size: 13px; }
+  .cal-head button:hover { background: #f7f7f8; }
+  .cal-month { font-size: 15px; font-weight: 700; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 10px; }
+  .cal-week { text-align: center; font-size: 11px; color: var(--muted); padding: 4px 0; }
+  .cal-day { min-height: 64px; background: #fbfbfc; border: 1px solid var(--border); border-radius: 8px; padding: 4px; font-size: 11px; position: relative; cursor: pointer; }
+  .cal-day:hover { border-color: var(--red); }
+  .cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
+  .cal-day.today { border-color: var(--red); box-shadow: 0 0 0 1px var(--red) inset; }
+  .cal-day .d { font-weight: 700; font-size: 12px; margin-bottom: 3px; }
+  .cal-day.selected { background: #fff5f6; }
+  .ev { display: block; border-radius: 4px; padding: 1px 4px; margin-bottom: 2px; font-size: 10px; color: #fff; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .ev-more { font-size: 10px; color: var(--muted); }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11px; color: var(--muted); margin-bottom: 10px; }
+  .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .filters button { border: 1px solid var(--border); background: #fff; border-radius: 999px; padding: 3px 10px; font-size: 11px; cursor: pointer; }
+  .filters button.active { background: var(--red); border-color: var(--red); color: #fff; }
+  .ev-list { max-height: 340px; overflow: auto; }
+  .ev-item { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: 12.5px; }
+  .ev-item:last-child { border-bottom: none; }
+  .ev-date { width: 96px; color: var(--muted); flex-shrink: 0; font-variant-numeric: tabular-nums; }
+  .ev-item .ev-title { font-weight: 600; }
+  .ev-item .ev-detail { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .footer { text-align: center; color: var(--muted); font-size: 11px; margin-top: 16px; }
+  @media (max-width: 1100px) {
+    .kpis { grid-template-columns: repeat(4, 1fr); }
+    .row2, .row3 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span class="dot">●</span> 小红书接广选题 · 月度运营看板</h1>
+    <span class="account" id="account"></span>
+  </header>
+
+  <section class="grid kpis" id="kpis"></section>
+
+  <section class="grid row2">
+    <div class="card">
+      <h2>选题思路分布 <span class="hint" id="approachHint"></span></h2>
+      <div id="approachBars"></div>
+    </div>
+    <div class="card">
+      <h2>信号优先级分布</h2>
+      <div id="priorityBars"></div>
+    </div>
+    <div class="card">
+      <h2>信号来源分布</h2>
+      <div id="sourceBars"></div>
+    </div>
+  </section>
+
+  <section class="grid row3">
+    <div class="card">
+      <h2>高价值广告主信号 <span class="hint" id="signalHint"></span></h2>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr>
+            <th>公司</th><th>产品</th><th>来源</th><th>优先级</th><th>命中</th><th>预计投放</th><th>选题（三大思路）</th><th>联系人/备注</th>
+          </tr></thead>
+          <tbody id="signalRows"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <h2>本月选题结果 <span class="hint" id="topicHint"></span></h2>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>日期</th><th>选题标题</th><th>思路</th><th>对应信号</th><th>状态</th></tr></thead>
+          <tbody id="topicRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <h2>行业事件日历 <span class="hint">大会 / 参展名单 / 产品动态 / 投放窗口</span></h2>
+      <div class="cal-head">
+        <button id="prevMonth">‹ 上月</button>
+        <span class="cal-month" id="calMonth"></span>
+        <button id="nextMonth">下月 ›</button>
+      </div>
+      <div class="legend" id="legend"></div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="filters" id="filters"></div>
+      <div class="ev-list" id="evList"></div>
+    </div>
+  </section>
+
+  <div class="footer" id="footer"></div>
+</div>
+
+<script id="dashboard-data" type="application/json">
+__DASHBOARD_DATA__
+</script>
+
+<script>
+(function () {
+  const DATA = JSON.parse(document.getElementById('dashboard-data').textContent.trim());
+  const TYPES = [
+    { key: '大会', color: '#ff2442', cls: 'badge-red' },
+    { key: '参展', color: '#ff8a00', cls: 'badge-orange' },
+    { key: '产品动态', color: '#2f6bff', cls: 'badge-blue' },
+    { key: '投放窗口', color: '#00b578', cls: 'badge-green' }
+  ];
+  const TYPE_COLOR = Object.fromEntries(TYPES.map(t => [t.key, t.color]));
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+  const stats = DATA.stats || {};
+  const signals = DATA.signals || [];
+  const topics = DATA.topics || [];
+  const events = DATA.events || [];
+  const anchor = DATA.month || '';
+  let viewMonth = anchor || (new Date()).toISOString().slice(0, 7);
+  let dateFilter = null;
+  let typeFilter = '全部';
+
+  document.getElementById('account').textContent = DATA.account || '接广专用 / 科技-AI';
+  document.getElementById('footer').textContent = (stats.notes ? stats.notes + ' · ' : '') + 'zhong-xhs-ad-topic-selection · 数据来源：广告主信号记录表 / 选题计划 / 行业事件日历';
+
+  function inMonth(dateStr, month) { return String(dateStr || '').startsWith(month); }
+  function countInMonth(arr, month, key) { return arr.filter(x => inMonth(x[key], month)).length; }
+  function prio(s) { const p = String(s.priority || ''); return p.includes('红') ? '红' : p.includes('橙') ? '橙' : '灰'; }
+
+  function renderKpis() {
+    const monthTopics = topics.filter(t => inMonth(t.date, anchor));
+    const monthEvents = events.filter(e => inMonth(e.date, anchor));
+    const red = signals.filter(s => prio(s) === '红').length;
+    const orange = signals.filter(s => prio(s) === '橙').length;
+    const k = [
+      ['本月选题', monthTopics.length, '条 · 覆盖 ' + new Set(monthTopics.map(t => t.approach)).size + ' 种思路', 'badge-red'],
+      ['红色信号', red, '最高优先级', 'badge-red'],
+      ['橙色信号', orange, '次优先', 'badge-orange'],
+      ['本月行业事件', monthEvents.length, '大会/参展/产品/投放', 'badge-blue'],
+      ['广告咨询', stats.adInquiries || 0, '本月收到', 'badge-green'],
+      ['建联', stats.contacts || 0, '已建立联系', 'badge-green'],
+      ['实际合作', stats.deals || 0, '确认合作', 'badge-green'],
+      ['平均 CPE', stats.avgCpe || '—', '历史报价参考', 'badge-gray']
+    ];
+    document.getElementById('kpis').innerHTML = k.map(([label, value, sub]) =>
+      '<div class="card kpi"><div class="label">' + label + '</div><div class="value">' + value + '</div><div class="sub">' + esc(sub) + '</div></div>'
+    ).join('');
+  }
+
+  function bars(containerId, items, colorFn) {
+    const max = Math.max(1, ...items.map(i => i.value));
+    document.getElementById(containerId).innerHTML = items.map(i =>
+      '<div class="bar-row"><span class="name">' + esc(i.name) + '</span>' +
+      '<span class="track"><span class="fill" style="width:' + Math.round(i.value / max * 100) + '%;background:' + colorFn(i) + '"></span></span>' +
+      '<span class="num">' + i.value + '</span></div>'
+    ).join('') || '<div class="bar-row" style="color:var(--muted)">暂无数据</div>';
+  }
+
+  function renderBars() {
+    const mt = topics.filter(t => inMonth(t.date, anchor));
+    const approaches = ['直接产品攻略', '海外竞品对比', '场景化内容', '大会节点'];
+    const apprData = approaches.map(a => ({ name: a, value: mt.filter(t => t.approach === a).length }));
+    bars('approachBars', apprData, () => '#ff2442');
+    document.getElementById('approachHint').textContent = '共 ' + mt.length + ' 条';
+
+    const prioData = [['红', '#ff2442'], ['橙', '#ff8a00'], ['灰', '#9aa0a6']].map(([k, c]) => ({ name: k + ' 色信号', value: signals.filter(s => prio(s) === k).length }));
+    bars('priorityBars', prioData, i => ({ '红 色信号': '#ff2442', '橙 色信号': '#ff8a00', '灰 色信号': '#9aa0a6' }[i.name]));
+
+    const sources = {};
+    signals.forEach(s => { const src = s.source || '其他'; sources[src] = (sources[src] || 0) + 1; });
+    const srcData = Object.entries(sources).map(([name, value]) => ({ name, value }));
+    bars('sourceBars', srcData, (i, idx) => ['#2f6bff', '#ff8a00', '#00b578', '#7b61ff', '#ff2442'][idx % 5]);
+  }
+
+  function renderTables() {
+    const pcls = { '红': 'badge-red', '橙': 'badge-orange', '灰': 'badge-gray' };
+    document.getElementById('signalRows').innerHTML = signals.map(s =>
+      '<tr><td>' + esc(s.company) + '</td><td>' + esc(s.product) + '</td><td>' + esc(s.source || '—') + '</td>' +
+      '<td><span class="badge ' + pcls[prio(s)] + '">' + esc(s.priority) + '</span></td><td>' + (s.hitCount || '—') + '/6</td>' +
+      '<td>' + esc(s.expectedDate || '—') + '</td>' +
+      '<td><div class="topic-tags">' + (s.topics || []).map(t => '<span class="topic-tag">' + esc(t) + '</span>').join('') + '</div></td>' +
+      '<td>' + esc(s.contact || '—') + '</td></tr>'
+    ).join('') || '<tr><td colspan="8" style="color:var(--muted)">暂无信号记录</td></tr>';
+    document.getElementById('signalHint').textContent = '共 ' + signals.length + ' 条 · 只盯 Top 5-8';
+
+    const mt = topics.filter(t => inMonth(t.date, anchor));
+    document.getElementById('topicRows').innerHTML = mt.map(t => {
+      const done = t.status === '已发布';
+      return '<tr><td>' + esc(t.date) + '</td><td>' + esc(t.title) + '</td><td>' + esc(t.approach) + '</td>' +
+        '<td>' + esc(t.signal || '—') + '</td>' +
+        '<td style="white-space:nowrap"><span class="' + (done ? 'status-pub' : 'status-wait') + '">' + esc(t.status || '待发布') + '</span></td></tr>';
+    }).join('') || '<tr><td colspan="5" style="color:var(--muted)">当月暂无选题</td></tr>';
+    document.getElementById('topicHint').textContent = anchor + ' · 共 ' + mt.length + ' 条';
+  }
+
+  function legendHtml() {
+    return TYPES.map(t => '<span><i style="background:' + t.color + '"></i>' + t.key + '</span>').join('');
+  }
+
+  function daysInMonth(ym) {
+    const [y, m] = ym.split('-').map(Number);
+    return new Date(y, m, 0).getDate();
+  }
+
+  function eventsOn(ym, day) {
+    const d = ym + '-' + pad(day);
+    return events.filter(e => {
+      const s = e.date;
+      const en = e.endDate || e.date;
+      return s <= d && d <= en;
+    });
+  }
+
+  function renderCalendar() {
+    const [y, m] = viewMonth.split('-').map(Number);
+    const firstDow = new Date(y, m - 1, 1).getDay();
+    const dim = daysInMonth(viewMonth);
+    const today = (new Date()).toISOString().slice(0, 10);
+    document.getElementById('calMonth').textContent = y + ' 年 ' + m + ' 月';
+    let html = ['日', '一', '二', '三', '四', '五', '六'].map(w => '<div class="cal-week">' + w + '</div>').join('');
+    for (let i = 0; i < firstDow; i++) html += '<div class="cal-day empty"></div>';
+    for (let d = 1; d <= dim; d++) {
+      const evs = eventsOn(viewMonth, d);
+      const dateStr = viewMonth + '-' + pad(d);
+      html += '<div class="cal-day' + (dateStr === today ? ' today' : '') + (dateFilter === dateStr ? ' selected' : '') + '" data-date="' + dateStr + '">' +
+        '<div class="d">' + d + '</div>' +
+        evs.slice(0, 2).map(e => '<span class="ev" style="background:' + (TYPE_COLOR[e.type] || '#9aa0a6') + '" title="' + esc(e.title + '：' + (e.detail || '')) + '">' + esc(e.title) + '</span>').join('') +
+        (evs.length > 2 ? '<span class="ev-more">+' + (evs.length - 2) + ' 更多</span>' : '') + '</div>';
+    }
+    document.getElementById('calGrid').innerHTML = html;
+    document.querySelectorAll('.cal-day[data-date]').forEach(el => {
+      el.onclick = () => {
+        dateFilter = (dateFilter === el.dataset.date) ? null : el.dataset.date;
+        renderCalendar();
+        renderEvents();
+      };
+    });
+  }
+
+  function renderFilters() {
+    document.getElementById('filters').innerHTML = ['全部', ...TYPES.map(t => t.key)].map(t =>
+      '<button class="' + (typeFilter === t ? 'active' : '') + '" data-type="' + t + '">' + t + '</button>'
+    ).join('');
+    document.querySelectorAll('#filters button').forEach(b => {
+      b.onclick = () => { typeFilter = b.dataset.type; renderFilters(); renderEvents(); };
+    });
+  }
+
+  function renderEvents() {
+    const inView = events.filter(e => {
+      const okMonth = e.date.startsWith(viewMonth) || (e.endDate || '').startsWith(viewMonth);
+      const okType = typeFilter === '全部' || e.type === typeFilter;
+      const okDate = !dateFilter || (e.date <= dateFilter && (e.endDate || e.date) >= dateFilter);
+      return okMonth && okType && okDate;
+    }).sort((a, b) => a.date.localeCompare(b.date));
+    document.getElementById('evList').innerHTML = inView.map(e =>
+      '<div class="ev-item"><span class="ev-date">' + esc(e.date + (e.endDate && e.endDate !== e.date ? ' ~ ' + e.endDate : '')) + '</span>' +
+      '<div><span class="badge ' + (TYPES.find(t => t.key === e.type) || {}).cls + '">' + esc(e.type) + '</span> ' +
+      '<span class="ev-title">' + esc(e.title) + '</span>' +
+      (e.detail ? '<div class="ev-detail">' + esc(e.detail) + '</div>' : '') + '</div></div>'
+    ).join('') || '<div style="color:var(--muted);font-size:12px;padding:8px 0">该月暂无事件' + (dateFilter ? '（已按日期筛选）' : '') + '</div>';
+    if (dateFilter) {
+      const btn = document.createElement('button');
+      btn.textContent = '清除日期筛选：' + dateFilter;
+      btn.style.cssText = 'border:1px solid var(--border);background:#fff;border-radius:999px;padding:3px 10px;font-size:11px;cursor:pointer;margin-left:8px';
+      btn.onclick = () => { dateFilter = null; renderCalendar(); renderEvents(); };
+      document.querySelector('.filters').appendChild(btn);
+    }
+  }
+
+  document.getElementById('legend').innerHTML = legendHtml();
+  renderFilters();
+  document.getElementById('prevMonth').onclick = () => { viewMonth = shiftMonth(viewMonth, -1); dateFilter = null; renderCalendar(); renderEvents(); };
+  document.getElementById('nextMonth').onclick = () => { viewMonth = shiftMonth(viewMonth, 1); dateFilter = null; renderCalendar(); renderEvents(); };
+  function shiftMonth(ym, delta) {
+    const [y, m] = ym.split('-').map(Number);
+    const dt = new Date(y, m - 1 + delta, 1);
+    return dt.getFullYear() + '-' + pad(dt.getMonth() + 1);
+  }
+
+  renderKpis();
+  renderBars();
+  renderTables();
+  renderCalendar();
+  renderEvents();
+})();
+</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
 interface:
   display_name: "小红书接广选题"
   short_description: "为科技/AI赛道小红书博主生成接广导向选题、广告主信号筛选与ROI量化方案"
-  default_prompt: "Use $xhs-ad-topic-selection to 生成本月小红书接广选题计划、筛选高价值广告主信号并输出执行清单。"
+  default_prompt: "Use $zhong-xhs-ad-topic-selection to 生成本月小红书接广选题计划、筛选高价值广告主信号、更新行业事件日历并生成月度运营看板。"

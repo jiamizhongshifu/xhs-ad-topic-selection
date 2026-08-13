@@ -1,5 +1,5 @@
 ---
-name: xhs-ad-topic-selection
+name: zhong-xhs-ad-topic-selection
 description: 为小红书科技/AI赛道自媒体博主生成"接广导向"的选题方案与执行闭环，帮助其稳定获得广告客户与合作机会。核心能力：(1) 嗅探广告主投放信号（新红等投放数据工具监测、行业大会参展名单、付费咨询与线下社交）；(2) 按直接产品攻略/海外竞品对比/场景化内容三大思路批量生成选题并排期；(3) 用六维标准筛选高价值广告主信号（投放活跃度、预算体量、产品匹配度、时间窗口、商业意图、可触达性）；(4) 量化合作ROI用于报价谈判与结案报告。当用户提到小红书选题、接广、广告主、商业合作、AI赛道内容规划、月度选题计划、投放趋势分析、广告主信号筛选、ROI量化、合作报价、WAIC/机器人大会节点内容时使用。
 ---
 
@@ -18,6 +18,9 @@ description: 为小红书科技/AI赛道自媒体博主生成"接广导向"的�
 - 报价谈判、合作追踪、结案报告、ROI 量化 → [references/roi-quantification.md](references/roi-quantification.md)
 - 输出「广告主信号」记录表 → [assets/advertiser-signal-tracker.csv](assets/advertiser-signal-tracker.csv)
 - 输出当月选题计划 → [assets/monthly-topic-plan.md](assets/monthly-topic-plan.md)
+- 维护大会/参展名单/产品动态/投放窗口日历事件 → [assets/calendar-events.json](assets/calendar-events.json)
+- 生成月度运营看板 → 运行 [scripts/generate_dashboard.py](scripts/generate_dashboard.py)，读取信号记录表、选题计划、日历事件，输出 dashboard.html
+- 看板模板（可直接打开预览，含示例数据）→ [assets/dashboard-template.html](assets/dashboard-template.html)
 
 ## 核心工作流（每月闭环）
 
@@ -62,6 +65,16 @@ description: 为小红书科技/AI赛道自媒体博主生成"接广导向"的�
 2. 统计广告咨询数、建联数、实际合作数。
 3. 复盘哪些选题带来了广告主，下月调整优先级。
 4. 更新广告主信号记录表，准备下月循环。
+5. 更新看板：把本月「大会时间 / 参展名单 / 产品动态 / 投放窗口」补充进 calendar-events.json，重新运行 generate_dashboard.py 生成当月 dashboard.html。
+
+## 月度运营看板
+
+每月更新一次，用于把统计数据、选题结果和行业日历集中可视化：
+
+1. 维护 [calendar-events.json](assets/calendar-events.json)：按 `{"date":"YYYY-MM-DD","type":"大会|参展|产品动态|投放窗口","title":"...","detail":"..."}` 结构追加当月事件；支持 `endDate` 表示多日事件。
+2. 运行 `python3 scripts/generate_dashboard.py --output dashboard.html`（可选参数 `--tracker/--topics/--events/--month`），脚本解析信号记录表、选题计划和日历事件，注入模板后输出自包含 HTML。
+3. 用浏览器打开 dashboard.html 查看 KPI 统计、三大思路选题分布、广告主信号表、选题结果表和月历（可切换月份、按事件类型筛选）。
+4. 也可直接打开 dashboard-template.html 预览效果；模板内含示例数据，可手动编辑 `<script id="dashboard-data">` 中的 JSON。
 
 ## 执行原则
 
@@ -69,4 +82,3 @@ description: 为小红书科技/AI赛道自媒体博主生成"接广导向"的�
 - 成本极低（共享账号 + 坚持），可操作性强，关键在于坚持。
 - 只盯真正有预算、有需求、时间窗口匹配的广告主，过滤噪音。
 - 坚持 3 个月以上可形成稳定获客节奏。
-
